@@ -14,6 +14,7 @@ interface FlyToml {
   http_service: {
     internal_port: number
     auto_stop_machines: string | boolean
+    auto_start_machines: boolean
     min_machines_running: number
     concurrency?: { type: string; soft_limit: number; hard_limit: number }
     checks: { path: string; method: string }[]
@@ -57,9 +58,11 @@ describe("deploy files", () => {
     expect(fly.mounts).toHaveLength(1)
     expect(fly.env.PX402_DB_PATH?.startsWith(`${mount?.destination}/`)).toBe(true)
 
-    // Always on, and room for many open pages (each holds one SSE request).
-    expect(fly.http_service.auto_stop_machines).toBe("off")
-    expect(fly.http_service.min_machines_running).toBe(1)
+    // Suspended while idle and woken by the next request, with room for many open pages (each
+    // holds one SSE request). Suspend, not stop, so sessions in memory survive the pause.
+    expect(fly.http_service.auto_stop_machines).toBe("suspend")
+    expect(fly.http_service.auto_start_machines).toBe(true)
+    expect(fly.http_service.min_machines_running).toBe(0)
     expect(fly.http_service.concurrency?.type).toBe("requests")
     expect(fly.http_service.concurrency?.hard_limit).toBeGreaterThanOrEqual(200)
     expect(fly.http_service.checks.map((c) => `${c.method} ${c.path}`)).toEqual(["GET /health"])

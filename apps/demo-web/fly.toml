@@ -22,10 +22,12 @@ primary_region = "gru"
 [http_service]
   internal_port = 8080
   force_https = true
-  # Always on: the demo must answer unattended, and SSE needs a live process.
-  auto_stop_machines = "off"
+  # Runs only while someone uses it, to keep the bill near the volume's cost. Fly suspends the
+  # machine a few minutes after the last request (an open page's SSE stream keeps it awake) and
+  # resumes it, memory and sessions intact, on the next request, usually in under a second.
+  auto_stop_machines = "suspend"
   auto_start_machines = true
-  min_machines_running = 1
+  min_machines_running = 0
 
   # Every open page holds one SSE request. Fly's default (25) would turn visitor 26 away.
   [http_service.concurrency]
@@ -40,6 +42,7 @@ primary_region = "gru"
     path = "/health"
     timeout = "5s"
 
+# 256 MB: the process used about 120 MB on 9 Dec 2026 after two weeks live.
 [[vm]]
   size = "shared-cpu-1x"
-  memory = "512mb"
+  memory = "256mb"
