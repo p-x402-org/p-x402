@@ -5,7 +5,7 @@ import { createDemoWeb, type DemoWebOptions } from "../src/app"
 import { readConfig } from "../src/config"
 import { createHub, type HubEvent } from "../src/hub"
 import { observedStore } from "../src/observe"
-import { msUntilUtcHour } from "../src/schedule"
+import { dailyCheck, msUntilUtcHour } from "../src/schedule"
 
 const ORIGIN = "http://demo.test"
 const ADMIN = "a".repeat(40)
@@ -570,6 +570,36 @@ describe("config", () => {
     expect(msUntilUtcHour(Date.parse("2026-11-30T06:30:00Z"), 7)).toBe(30 * 60_000)
     expect(msUntilUtcHour(Date.parse("2026-11-30T07:00:00Z"), 7)).toBe(24 * 3600_000)
     expect(msUntilUtcHour(Date.parse("2026-11-30T08:00:00Z"), 7)).toBe(23 * 3600_000)
+  })
+
+  test("the daily check runs once per day, by the wall clock, and catches up after a pause", () => {
+    let clock = Date.parse("2026-11-30T06:59:00Z")
+    let runs = 0
+    const tick = dailyCheck(
+      7,
+      () => runs++,
+      () => clock,
+    )
+    tick()
+    expect(runs).toBe(0)
+    // A timer that fires a moment early, then again on the hour, runs the task once.
+    clock = Date.parse("2026-11-30T06:59:59Z")
+    tick()
+    clock = Date.parse("2026-11-30T07:00:00Z")
+    tick()
+    clock = Date.parse("2026-11-30T07:01:00Z")
+    tick()
+    expect(runs).toBe(1)
+    // A machine suspended across the hour runs the task on the first check after it wakes.
+    clock = Date.parse("2026-12-02T15:00:00Z")
+    tick()
+    expect(runs).toBe(2)
+    clock = Date.parse("2026-12-02T15:01:00Z")
+    tick()
+    expect(runs).toBe(2)
+    clock = Date.parse("2026-12-03T07:00:00Z")
+    tick()
+    expect(runs).toBe(3)
   })
 })
 

@@ -7,7 +7,7 @@ Passo a passo para pôr `apps/demo-web` no ar na Fly.io, com o AbacatePay em **m
 
 Todos os comandos rodam da raiz do repositório. Os segredos ficam em `~/.config/p-x402-demo/`, fora do repositório, e nenhum comando abaixo os mostra na tela.
 
-Custo esperado na Fly.io: uma máquina `shared-cpu-1x` com 512 MB ligada o tempo todo (alguns dólares por mês, cobrados por segundo) e um volume de 1 GB (centavos por mês). Para apagar tudo, veja [Desfazer tudo](#desfazer-tudo).
+Custo esperado na Fly.io: uma máquina `shared-cpu-1x` com 256 MB que só roda enquanto alguém usa a demo (cobrada por segundo; parada ou suspensa, paga só o disco) e um volume de 1 GB (centavos por mês). Ligada o tempo todo, com 512 MB, ela custou cerca de US$ 6 por mês em `gru`. Para apagar tudo, veja [Desfazer tudo](#desfazer-tudo).
 
 ## 0. CLI da Fly (sessão, com o sim do Rafael)
 

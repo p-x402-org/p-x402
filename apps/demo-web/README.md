@@ -188,7 +188,8 @@ A demo está no ar em https://p-x402-demo.fly.dev, com o AbacatePay em modo de t
 
 O código ficou congelado da entrega de 30 de novembro até a final presencial de 12 de dezembro, quando o desenvolvimento voltou.
 
-- O serviço não desliga sozinho (`auto_stop_machines = "off"`, `min_machines_running = 1`). A Fly reinicia a máquina se o `/health` falhar.
+- A máquina só roda enquanto alguém usa a demo, para o custo ficar perto do preço do volume. Alguns minutos depois do último pedido a Fly suspende a máquina (`auto_stop_machines = "suspend"`, `min_machines_running = 0`); uma página aberta mantém a máquina acordada pelo stream de eventos. O próximo pedido a acorda com a memória intacta, em geral em menos de um segundo; um webhook do AbacatePay também acorda a máquina. Se a Fly não conseguir suspender, ela para a máquina, e o próximo pedido leva alguns segundos. A Fly reinicia a máquina se o `/health` falhar.
+- O reinício diário confere o relógio uma vez por minuto: se a máquina estava suspensa na hora marcada, ele roda logo que ela acorda.
 - Se o AbacatePay sair do ar ou recusar a chave, `fly secrets set --app p-x402-demo PX402_PROVIDER=mock` põe a demo no mock sem mudar código. A página passa a mostrar "PSP agora: simulado em memória (modo de contingência)" e explica no quadro "Real / Simulado" que o PSP também é simulado.
 - Logs: `fly logs --app p-x402-demo`.
 - Crédito pré-pago: o `fly.toml` liga a aba (`DEMO_CREDIT = "on"` em `[env]`). Para desligar sem mudar o arquivo, `fly secrets set --app p-x402-demo DEMO_CREDIT=off` (um segredo vale mais que o `[env]`); `fly secrets unset --app p-x402-demo DEMO_CREDIT` volta ao valor do arquivo. Cada mudança reinicia a máquina e derruba as execuções em andamento.
